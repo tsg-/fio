@@ -18,6 +18,7 @@
 # NVMe block device(s) that are not multipath devices
 # /dev/udmabuf for --dmabuf udmabuf
 # An AMD GPU and fio configured with --enable-rocm-dmabuf for --dmabuf rocm
+# An Intel GPU and fio configured with --enable-ze-dmabuf for --dmabuf ze
 #
 """
 
@@ -231,7 +232,7 @@ def parse_args():
     parser.add_argument('--dut', nargs='+', required=True,
                         help='target device(s) to test (e.g., /dev/nvme1n1). '
                         'WARNING: THIS IS A DESTRUCTIVE TEST')
-    parser.add_argument('--dmabuf', default='udmabuf', choices=['udmabuf', 'rocm'],
+    parser.add_argument('--dmabuf', default='udmabuf', choices=['udmabuf', 'rocm', 'ze'],
                         help='dmabuf exporter to test')
     args = parser.parse_args()
 
