@@ -2604,6 +2604,17 @@ with the caveat that when used on the command line, they must come after the
 			of how the two are connected, the driver may move the buffer
 			to system memory when it is registered, and IO still works.
 
+		**ze**
+			Allocate the IO buffers from the memory of an Intel GPU and
+			export them with Level Zero, for peer-to-peer IO between the
+			storage device and the GPU. :option:`dmabuf_gpu_id` selects
+			the GPU. Requires fio to be configured with
+			``--enable-ze-dmabuf``, and then needs the Level Zero loader
+			(``libze_loader``) at run time. As with **rocm**, the GPU memory is
+			not accessed from the CPU, the same copies are made between
+			it and a host buffer, and it is up to the GPU driver whether
+			the IO is peer-to-peer.
+
 	Requires Linux 7.4 or later and :option:`direct` =1; buffered IO is not
 	supported. The files have to be NVMe block devices and not multipath or
 	stacked devices. :option:`hipri` is not supported, and neither are
@@ -2615,8 +2626,9 @@ with the caveat that when used on the command line, they must come after the
 
 .. option:: dmabuf_gpu_id=int : [io_uring]
 
-	The ID of the GPU that :option:`dmabuf` =rocm allocates the IO buffers
-	from, as numbered by ROCm. Default is 0.
+	The ID of the GPU that :option:`dmabuf` =rocm or :option:`dmabuf` =ze
+	allocates the IO buffers from, as numbered by ROCm, or by counting the
+	GPUs that Level Zero reports. Default is 0.
 
 .. option:: nonvectored=int : [io_uring] [io_uring_cmd]
 

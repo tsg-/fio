@@ -2382,6 +2382,15 @@ cannot reach the GPU memory, e.g. because of how the two are connected, the
 driver may move the buffer to system memory when it is registered, and IO still
 works.
 .RE
+.TP
+.B ze
+Allocate the IO buffers from the memory of an Intel GPU and export them with
+Level Zero, for peer-to-peer IO between the storage device and the GPU.
+\fBdmabuf_gpu_id\fR selects the GPU. Requires fio to be configured with
+\-\-enable\-ze\-dmabuf, and then needs the Level Zero loader
+(\fBlibze_loader\fR) at run time. As with \fBrocm\fR, the GPU memory is not accessed
+from the CPU, the same copies are made between it and a host buffer, and it is
+up to the GPU driver whether the IO is peer-to-peer.
 .P
 Requires Linux 7.4 or later and \fBdirect\fR=1; buffered IO is not supported.
 The files have to be NVMe block devices and not multipath or stacked devices.
@@ -2392,8 +2401,9 @@ io_uring_cmd mode as the kernel lacks support for passthrough.
 .RE
 .TP
 .BI (io_uring)dmabuf_gpu_id \fR=\fPint
-The ID of the GPU that \fBdmabuf\fR=rocm allocates the IO buffers from, as
-numbered by ROCm. Default is 0.
+The ID of the GPU that \fBdmabuf\fR=rocm or \fBdmabuf\fR=ze allocates the IO
+buffers from, as numbered by ROCm, or by counting the GPUs that Level Zero
+reports. Default is 0.
 .TP
 .BI (io_uring,io_uring_cmd)nonvectored \fR=\fPint
 With this option, fio will use non-vectored read/write commands, where address
