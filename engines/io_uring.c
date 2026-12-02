@@ -137,6 +137,7 @@ enum uring_dmabuf_type {
 	FIO_URING_DMABUF_NONE = 0,
 	FIO_URING_DMABUF_UDMABUF,
 	FIO_URING_DMABUF_ROCM,
+	FIO_URING_DMABUF_ZE,
 };
 
 struct io_sq_ring {
@@ -715,6 +716,10 @@ static struct fio_option options[] = {
 			    .oval = FIO_URING_DMABUF_ROCM,
 			    .help = "Use AMD GPU memory exported by ROCm"
 			  },
+			  { .ival = "ze",
+			    .oval = FIO_URING_DMABUF_ZE,
+			    .help = "Use Intel GPU memory exported by Level Zero"
+			  },
 		},
 		.category = FIO_OPT_C_ENGINE,
 		.group	= FIO_OPT_G_IOURING,
@@ -859,6 +864,10 @@ fio_ioring_dmabuf_ops(enum uring_dmabuf_type type)
 #ifdef CONFIG_ROCM_DMABUF
 	case FIO_URING_DMABUF_ROCM:
 		return &fio_rocm_dmabuf_ops;
+#endif
+#ifdef CONFIG_ZE_DMABUF
+	case FIO_URING_DMABUF_ZE:
+		return &fio_ze_dmabuf_ops;
 #endif
 	default:
 		return NULL;
