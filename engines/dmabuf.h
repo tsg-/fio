@@ -42,5 +42,6 @@ struct fio_dmabuf_ops {
 };
 
 extern const struct fio_dmabuf_ops fio_rocm_dmabuf_ops;
+extern const struct fio_dmabuf_ops fio_ze_dmabuf_ops;
 
 #endif

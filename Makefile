@@ -129,6 +129,9 @@ endif
 ifdef CONFIG_ROCM_DMABUF
   SOURCE += engines/dmabuf_rocm.c
 endif
+ifdef CONFIG_ZE_DMABUF
+  SOURCE += engines/dmabuf_ze.c
+endif
 ifdef SHARED_GPUACCEL_SOURCE
   SOURCE += engines/gpuaccel.c
 endif

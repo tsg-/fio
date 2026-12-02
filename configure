@@ -184,6 +184,7 @@ cuda13="no"
 libcufile="no"
 libhipfile="no"
 rocm_dmabuf="no"
+ze_dmabuf="no"
 disable_lex=""
 disable_pmem="no"
 disable_native="no"
@@ -261,6 +262,8 @@ for opt do
   ;;
   --enable-rocm-dmabuf) rocm_dmabuf="yes"
   ;;
+  --enable-ze-dmabuf) ze_dmabuf="yes"
+  ;;
   --disable-native) disable_native="yes"
   ;;
   --with-ime=*) ime_path="$optarg"
@@ -334,6 +337,7 @@ if test "$show_help" = "yes" ; then
   echo "--enable-libcufile      Enable GPUDirect Storage cuFile support"
   echo "--enable-libhipfile     Enable ROCm hipFile support"
   echo "--enable-rocm-dmabuf    Enable io_uring dmabuf buffers in AMD GPU memory"
+  echo "--enable-ze-dmabuf      Enable io_uring dmabuf buffers in Intel GPU memory"
   echo "--disable-native        Don't build for native host"
   echo "--with-ime=             Install path for DDN's Infinite Memory Engine"
   echo "--enable-libiscsi       Enable iscsi support"
@@ -3041,6 +3045,39 @@ fi
 print_config "ROCm dmabuf exporter" "$rocm_dmabuf"
 
 ##########################################
+# Level Zero dmabuf exporter probe
+if test "$ze_dmabuf" != "no" ; then
+cat > $TMPC << EOF
+#include <level_zero/ze_api.h>
+
+int main(int argc, char* argv[]) {
+  ze_external_memory_export_desc_t desc = {
+    .stype = ZE_STRUCTURE_TYPE_EXTERNAL_MEMORY_EXPORT_DESC,
+    .flags = ZE_EXTERNAL_MEMORY_TYPE_FLAG_DMA_BUF,
+  };
+  ze_external_memory_export_fd_t fd = {
+    .stype = ZE_STRUCTURE_TYPE_EXTERNAL_MEMORY_EXPORT_FD,
+  };
+
+  (void) desc;
+  (void) fd;
+  return zeInit(ZE_INIT_FLAG_GPU_ONLY);
+}
+EOF
+  ZE_DMABUF_LIBS="-lze_loader"
+  if compile_prog "" "$ZE_DMABUF_LIBS" "ze dmabuf"; then
+    ze_dmabuf="yes"
+    LIBS="$ZE_DMABUF_LIBS $LIBS"
+  else
+    if test "$ze_dmabuf" = "yes" ; then
+      feature_not_found "ze dmabuf" "level-zero-devel"
+    fi
+    ze_dmabuf="no"
+  fi
+fi
+print_config "Level Zero dmabuf exporter" "$ze_dmabuf"
+
+##########################################
 # cuda 13 probe
 if test "$cuda" != "no" || test "$libcufile" != "no"; then
 cat > $TMPC << EOF
@@ -3566,6 +3603,9 @@ if test "$libhipfile" = "yes" ; then
 fi
 if test "$rocm_dmabuf" = "yes" ; then
   output_sym "CONFIG_ROCM_DMABUF"
+fi
+if test "$ze_dmabuf" = "yes" ; then
+  output_sym "CONFIG_ZE_DMABUF"
 fi
 if test "$cuda13" = "yes" ; then
   output_sym "CONFIG_CUDA13"
